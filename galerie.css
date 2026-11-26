@@ -7,6 +7,7 @@
   --muted: #7a7064;
   --line: rgba(20, 18, 16, .16);
   --accent: #e0401f;           /* vermillon : la seule couleur vive */
+  --ocre: #c98a2b;             /* l'ocre des strates, pour un second accent */
 
   --serif: "Instrument Serif", Georgia, serif;
   --sans: "Inter Tight", -apple-system, "Helvetica Neue", sans-serif;
@@ -20,6 +21,7 @@
   --muted: #968b7e;
   --line: rgba(236, 230, 219, .14);
   --accent: #ff5a36;
+  --ocre: #d9a040;
 }
 
 * { box-sizing: border-box; }
@@ -207,9 +209,14 @@ main { padding: 0 var(--gutter); }
   padding: 20px 0; border-bottom: 1px solid var(--line);
 }
 .courses h3, .entries h3 { margin: 0; font: 400 clamp(22px, 2.3vw, 32px)/1.12 var(--serif); letter-spacing: -.01em; }
-.entries p { margin: 4px 0 0; font-size: 15px; }
+.entries p, .courses p { margin: 6px 0 0; font-size: 15px; line-height: 1.5; max-width: 70ch; }
 .entries p.dim { font-size: 14px; }
 .courses li > .mono:last-child, .entries li > .mono:last-child { text-align: right; font-size: 11px; }
+/* Une vignette par cours : meme systeme generatif que la boite a outils, en petit. */
+.course-head { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.course-art { display: block; width: 110px; height: 77px; border: 1px solid var(--line); }
+.courses a { border-bottom: 1px solid var(--line); transition: border-color .3s, color .3s; }
+.courses a:hover { color: var(--accent); border-color: var(--accent); }
 
 .cv-top { display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 20px; }
 .pill {
@@ -270,6 +277,9 @@ main { padding: 0 var(--gutter); }
   .work-meta dd { margin-bottom: 10px; }
   .talks li { flex-direction: column; gap: 4px; font-size: 20px; }
   .courses li, .entries li { grid-template-columns: 1fr; gap: 4px; }
+  /* Sur telephone la colonne tombe a une seule : la vignette passe a cote de la pastille. */
+  .course-head { flex-direction: row; align-items: center; gap: 12px; margin-bottom: 6px; }
+  .course-art { width: 84px; height: 59px; }
   .courses li > .mono:last-child, .entries li > .mono:last-child { text-align: left; }
 }
 
@@ -647,8 +657,77 @@ main { padding: 0 var(--gutter); }
   color: var(--accent); margin: 0 0 14px; }
 .soon-date { font: 400 clamp(46px, 7vw, 104px)/1 var(--serif); letter-spacing: -.03em;
   margin: 0; }
-.soon-left { font-size: 11px; color: var(--muted); margin: 14px 0 0; letter-spacing: .08em; }
-.soon-left:empty { display: none; }
+/* Le compte a rebours : quatre cases, chiffres en serif, unites en mono. */
+.soon-count { list-style: none; display: flex; gap: clamp(18px, 4vw, 40px); margin: 22px 0 0; padding: 0; }
+.soon-count:empty { display: none; }
+.soon-count li { display: flex; flex-direction: column; gap: 6px; }
+.soon-n {
+  font: 400 clamp(26px, 3.4vw, 40px)/1 var(--serif); letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+.soon-u { font: 400 10px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.soon-open { margin: 22px 0 0; font: 400 clamp(26px, 3.4vw, 40px)/1 var(--serif); color: var(--accent); }
 .soon-text { margin: 30px 0 0; max-width: 54ch; font-size: 17px; line-height: 1.6;
   color: var(--muted); }
+/* Le projet personnel : plusieurs paragraphes, puis les pages du media en petit. */
+.soon-text p { margin: 0 0 18px; }
+.soon-text p:last-of-type { margin-bottom: 0; }
+.soon-text a { border-bottom: 1px solid var(--line); transition: border-color .3s, color .3s; }
+.soon-text a:hover { color: var(--accent); border-color: var(--accent); }
+.soon-links {
+  list-style: none; margin: 28px 0 0; padding: 0; display: flex; flex-wrap: wrap;
+  gap: 10px 20px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+}
+.soon-links a { border-bottom: 1px solid var(--line); }
+
+/* Le logo du media, en affiche : carre noir, sur le fond creme du site. */
+/* L'annonce du media sur l'accueil : un bloc entier cliquable, encadre de deux filets. */
+.annonce {
+  display: block; border-top: 2px solid var(--accent); border-bottom: 1px solid var(--ink);
+  padding: 34px 0 30px; color: inherit;
+}
+.annonce:hover .annonce-mark { color: var(--accent); }
+.annonce:hover .annonce-go { color: var(--accent); }
+.annonce-mark {
+  margin: 0; font: 400 clamp(36px, 7vw, 86px)/1 var(--serif); letter-spacing: -.02em;
+  display: flex; align-items: baseline; gap: .03em; transition: color .3s;
+}
+.annonce-mark span { color: var(--accent); }
+.annonce-quoi { margin: 12px 0 0; font-size: clamp(17px, 1.8vw, 21px); max-width: 46ch; }
+.annonce-count { margin-top: 24px !important; }
+.annonce-go {
+  display: inline-block; margin-top: 26px; font-size: 11px; letter-spacing: .14em;
+  color: var(--ocre); transition: color .3s;
+}
+
+/* Le sigle du media, redessine dans la typo du site plutot qu'importe en image :
+   il suit la palette, le mode sombre et la taille de l'ecran tout seul. */
+.soon-mark {
+  margin: 0 0 26px; font: 400 clamp(40px, 6.5vw, 76px)/1 var(--serif);
+  letter-spacing: -.02em; display: flex; align-items: baseline; gap: .03em;
+}
+.soon-mark span { color: var(--accent); font-weight: 400; }
+.soon-text strong { font-weight: 500; }
+
+/* L'appel a contribuer et les reseaux, detaches du texte par un filet. */
+.soon-cta { margin-top: 32px; padding-top: 26px; border-top: 1px solid var(--ink); max-width: 54ch; }
+.soon-cta p { margin: 0; font-size: 17px; line-height: 1.6; }
+.soon-cta strong { font-weight: 500; color: var(--accent); }
+.soon-cta a { border-bottom: 1px solid var(--line); transition: border-color .3s, color .3s; }
+.soon-cta a:hover { color: var(--accent); border-color: var(--accent); }
+/* Nous suivre : le libelle reste discret, les trois reseaux passent en grand. */
+.soon-follow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 22px; margin-top: 30px !important; }
+.soon-follow-label { flex: 0 0 100%; font-size: 10px; letter-spacing: .14em; color: var(--ocre); }
+.soon-follow a {
+  font: 400 clamp(24px, 3vw, 34px)/1 var(--serif); letter-spacing: -.01em;
+  border-bottom: 1px solid var(--line);
+}
+.soon-follow a:hover { color: var(--accent); border-color: var(--accent); }
+
+/* Les confettis : une couche au-dessus de la page, qui ne bloque aucun clic. */
+#confettis {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; z-index: 60; display: none;
+}
+#confettis.on { display: block; }
 .soon .res-up { margin-top: 44px; }

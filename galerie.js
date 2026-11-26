@@ -137,6 +137,64 @@
   function titleFor(view) {
     return view.dataset["title" + (root.lang === "fr" ? "Fr" : "En")] || "";
   }
+  /* ================= Confettis du projet personnel ================= */
+  // Une poignee de papiers qui tombent quand on arrive sur l'onglet, dans la palette
+  // du site plus le jaune du logo. Rien ne bloque le clic, et ca s'efface tout seul.
+  let confettisEnCours = 0;
+  function confettis() {
+    if (reduce) return;                               // on respecte le reglage systeme
+    const t = Date.now();
+    if (t - confettisEnCours < 4000) return;          // pas de rafales si on fait l'aller-retour
+    confettisEnCours = t;
+    let cv = document.getElementById("confettis");
+    if (!cv) {
+      cv = document.createElement("canvas");
+      cv.id = "confettis"; cv.setAttribute("aria-hidden", "true");
+      document.body.appendChild(cv);
+    }
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const W = innerWidth, H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const c = cv.getContext("2d"); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cv.classList.add("on");
+
+    const acc = getComputedStyle(root).getPropertyValue("--accent").trim() || "#e0401f";
+    const PAL = ["#f5d415", acc, "#c98a2b", "#6b2317", "#cdb48c", "#141210"];
+    const n = W < 600 ? 70 : 120;
+    const bouts = [];
+    for (let i = 0; i < n; i++) bouts.push({
+      x: Math.random() * W,
+      y: -20 - Math.random() * H * .6,
+      l: 7 + Math.random() * 9,                       // longueur du papier
+      e: 3 + Math.random() * 4,                       // epaisseur
+      vy: 2.2 + Math.random() * 3.4,
+      vx: -.9 + Math.random() * 1.8,
+      a: Math.random() * 6.28,
+      va: -.14 + Math.random() * .28,
+      col: PAL[(Math.random() * PAL.length) | 0]
+    });
+
+    const debut = performance.now(), duree = 3600;
+    (function pas(maintenant) {
+      const age = maintenant - debut;
+      c.clearRect(0, 0, W, H);
+      let visibles = 0;
+      for (const b of bouts) {
+        b.x += b.vx; b.y += b.vy; b.a += b.va;
+        b.vx += Math.sin((age / 700) + b.y / 90) * .035;   // une derive, pour que ca ne tombe pas droit
+        if (b.y < H + 30) visibles++;
+        c.save();
+        c.translate(b.x, b.y); c.rotate(b.a);
+        c.globalAlpha = age > duree - 900 ? Math.max(0, (duree - age) / 900) : 1;
+        c.fillStyle = b.col;
+        c.fillRect(-b.l / 2, -b.e / 2, b.l, b.e);
+        c.restore();
+      }
+      if (age < duree && visibles) requestAnimationFrame(pas);
+      else { c.clearRect(0, 0, W, H); cv.classList.remove("on"); }
+    })(debut);
+  }
+
   function subFor(view) {
     return view.dataset["sub" + (root.lang === "fr" ? "Fr" : "En")] || "";
   }
@@ -152,6 +210,7 @@
     pageTitle.classList.remove("swap"); void pageTitle.offsetWidth; pageTitle.classList.add("swap");
     document.title = name === "home" ? "Hanna Bony" : titleFor(view) + " · Hanna Bony";
     if (scroll) window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+    if (name === "project") confettis();
   }
   addEventListener("hashchange", () => show(location.hash.slice(1), true));
 
@@ -947,19 +1006,33 @@
     papApply();
   }
 
-  /* ================= Projet personnel : jours restants ================= */
-  // Se met a jour tout seul, et ne s'affiche plus une fois la date passee.
+  /* ================= Projet personnel : le compte a rebours ================= */
+  // Quatre cases remplies chaque seconde. L'heure d'ouverture est en heure de Paris,
+  // soit UTC+1 en decembre : on vise donc minuit moins une heure en temps universel.
   const soonLeft = document.getElementById("soon-left");
   if (soonLeft) {
+    const OUVERTURE = Date.UTC(2026, 10, 30, 23, 0, 0);      // 1er decembre 2026, 00h00 a Paris
+    const cases = { j: [], h: [], m: [], s: [] };
+    document.querySelectorAll(".soon-count .soon-n").forEach(n => cases[n.dataset.unite].push(n));
+    const deuxChiffres = v => String(v).padStart(2, "0");
+    let minuteur = null;
+
     const paintSoon = () => {
-      const days = Math.ceil((Date.UTC(2026, 11, 10) - Date.now()) / 86400000);
-      soonLeft.textContent = days > 0
-        ? (root.lang === "fr" ? "dans " + days + " jour" + (days > 1 ? "s" : "")
-                              : "in " + days + " day" + (days > 1 ? "s" : ""))
-        : "";
+      const reste = OUVERTURE - Date.now();
+      if (reste <= 0) {                                      // c'est ouvert : on remplace le decompte
+        if (minuteur) { clearInterval(minuteur); minuteur = null; }
+        document.querySelectorAll(".annonce-count").forEach(e => e.remove());
+        soonLeft.className = "soon-open";
+        soonLeft.innerHTML = '<span lang="en">It is open.</span><span lang="fr">C\u2019est ouvert.</span>';
+        return;
+      }
+      const s = Math.floor(reste / 1000);
+      const v = { j: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24,
+                  m: Math.floor(s / 60) % 60, s: s % 60 };
+      for (const u in cases) cases[u].forEach(n => { n.textContent = deuxChiffres(v[u]); });
     };
     paintSoon();
-    langHooks.push(paintSoon);
+    if (!minuteur && soonLeft.className !== "soon-open") minuteur = setInterval(paintSoon, 1000);
   }
 
   /* ================= Sommaire des ressources ================= */
