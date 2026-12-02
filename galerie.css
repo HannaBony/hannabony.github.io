@@ -613,7 +613,8 @@ main { padding: 0 var(--gutter); }
 .res-block:not(.open) > *:not(.res-head) { display: none; }
 .res-block:not(.open) { padding-bottom: 0; }
 .res-head { cursor: pointer; }
-.res-head .block-title { flex: 1; }
+.res-head .block-title { flex: 1; min-width: 0; flex-wrap: wrap; }
+.res-head .block-title > span { min-width: 0; }
 .res-toggle { display: flex; align-items: center; gap: 14px; color: var(--muted); transition: color .3s; flex: none; }
 .res-head:hover .res-toggle, .res-head:hover .block-title { color: var(--ink); }
 .res-n { font-size: clamp(11px, .82vw, 13px); }
@@ -757,7 +758,7 @@ main { padding: 0 var(--gutter); }
 .soon-note { margin: 16px 0 54px; font-size: clamp(14px, 1vw, 16px); color: var(--muted); max-width: 60ch; }
 
 /* Les deux vidéos, au format vertical des Shorts, comme deux écrans posés côte à côte. */
-.soon-videos { display: flex; flex-wrap: wrap; gap: clamp(16px, 2vw, 32px); margin-bottom: 54px; }
+.soon-videos { display: flex; flex-wrap: wrap; gap: clamp(16px, 2vw, 32px); margin-bottom: 14px; }
 .soon-video { flex: 0 1 clamp(240px, 22vw, 300px); margin: 0; }
 .soon-video iframe {
   display: block; width: 100%; aspect-ratio: 9 / 16; border: 1px solid var(--ink); background: #000;
@@ -777,6 +778,14 @@ main { padding: 0 var(--gutter); }
 }
 .soon-carrousel a:hover .carr-art { border-color: var(--accent); }
 .carr-serie { display: block; margin-top: 12px; font-size: 10px; letter-spacing: .12em; color: var(--muted); }
+/* La question que pose la video, sous son titre : c'est elle qui donne envie. */
+.carr-q {
+  display: block; margin-top: 8px; font-size: clamp(14px, .95vw, 15px); line-height: 1.45;
+  color: var(--muted);
+}
+.video-t { display: block; margin-top: 4px; text-transform: none; letter-spacing: 0; color: var(--ink); font-size: 12px; }
+.soon-role { margin: 0 0 44px; font-size: clamp(17px, 1.2vw, 20px); line-height: 1.55; max-width: 62ch; }
+
 .carr-titre {
   display: block; margin-top: 6px; font: 400 clamp(19px, 1.5vw, 23px)/1.2 var(--serif);
   letter-spacing: -.01em; transition: color .3s;

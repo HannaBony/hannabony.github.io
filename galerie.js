@@ -199,6 +199,7 @@
     return view.dataset["sub" + (root.lang === "fr" ? "Fr" : "En")] || "";
   }
   function show(name, scroll) {
+    if (name === "project") name = "media";      // ancienne adresse, gardee en vie
     if (!names.includes(name)) name = "home";
     const view = views.find(v => v.dataset.view === name);
     views.forEach(v => v.classList.toggle("active", v === view));
@@ -210,7 +211,7 @@
     pageTitle.classList.remove("swap"); void pageTitle.offsetWidth; pageTitle.classList.add("swap");
     document.title = name === "home" ? "Hanna Bony" : titleFor(view) + " · Hanna Bony";
     if (scroll) window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
-    if (name === "project") confettis();
+    if (name === "media") confettis();
   }
   addEventListener("hashchange", () => show(location.hash.slice(1), true));
 
