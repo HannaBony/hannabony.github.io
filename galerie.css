@@ -784,6 +784,7 @@ main { padding: 0 var(--gutter); }
   color: var(--muted);
 }
 .video-t { display: block; margin-top: 4px; text-transform: none; letter-spacing: 0; color: var(--ink); font-size: 12px; }
+.soon-role strong { font-weight: 500; }
 .soon-role { margin: 0 0 44px; font-size: clamp(17px, 1.2vw, 20px); line-height: 1.55; max-width: 62ch; }
 
 .carr-titre {
