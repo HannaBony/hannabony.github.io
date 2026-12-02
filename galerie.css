@@ -134,7 +134,7 @@ main { padding: 0 var(--gutter); }
 .big em { color: var(--accent); }
 .cols { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(24px, 4vw, 60px); }
 .cols p { margin: 0; font-size: clamp(16px, 1.15vw, 18px); max-width: 60ch; }
-.inline-links a, .cols a, .work-meta a { border-bottom: 1px solid var(--line); transition: border-color .3s, color .3s; }
+.inline-links a, .cols a, .work-meta a, .simple a { border-bottom: 1px solid var(--line); transition: border-color .3s, color .3s; }
 .inline-links a:hover, .cols a:hover, .work-meta a:hover, .contact-grid a:hover { color: var(--accent); border-color: var(--accent); }
 .facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 10px 18px; font-size: clamp(11px, .82vw, 13px); align-content: start; }
 .facts dt { color: var(--muted); }
