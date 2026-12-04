@@ -1007,6 +1007,22 @@
     papApply();
   }
 
+  /* ================= Videos de SOURCE : YouTube ne se charge qu'au clic ================= */
+  document.querySelectorAll("a[data-youtube]").forEach(lien => {
+    lien.addEventListener("click", e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+      e.preventDefault();
+      const f = document.createElement("iframe");
+      f.src = "https://www.youtube-nocookie.com/embed/" + lien.dataset.youtube + "?autoplay=1&playsinline=1&rel=0";
+      f.title = lien.dataset.titre;
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      f.allowFullscreen = true;
+      f.referrerPolicy = "strict-origin-when-cross-origin";
+      lien.replaceWith(f);
+      f.focus();
+    });
+  });
+
   /* ================= Projet personnel : le compte a rebours ================= */
   // Quatre cases remplies chaque seconde. L'heure d'ouverture est en heure de Paris,
   // soit UTC+1 en decembre : on vise donc minuit moins une heure en temps universel.
