@@ -684,7 +684,7 @@ main { padding: 0 var(--gutter); }
   font-variant-numeric: tabular-nums;
 }
 .soon-u { font: 400 clamp(10px, .75vw, 12px)/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-.soon-open { margin: 22px 0 0; font: 400 clamp(26px, 3.4vw, 40px)/1 var(--serif); color: var(--accent); }
+.soon-open { margin: 22px 0 0; padding: 0; list-style: none; font: 400 clamp(26px, 3.4vw, 40px)/1 var(--serif); color: var(--accent); }
 .soon-text { margin: 30px 0 0; max-width: 54ch; font-size: clamp(17px, 1.25vw, 20px); line-height: 1.6;
   color: var(--muted); }
 /* Le projet personnel : plusieurs paragraphes, puis les pages du media en petit. */
@@ -807,3 +807,15 @@ main { padding: 0 var(--gutter); }
 .soon-ecran:hover .soon-ecran-go { background: var(--accent); color: #fff; border-color: var(--accent); }
 
 .soon .res-up { margin-top: 44px; }
+
+/* Le sigle du media dans les menus : crochets en couleur, jamais coupe */
+.sigle { white-space: nowrap; }
+.sigle .crochet { color: var(--accent); }
+.nav .sigle .crochet { color: inherit; } /* le menu inverse les couleurs : le rouge y devient bleu */
+.nav-brand, .nav-ctrl { white-space: nowrap; }
+/* Entre la tablette et le grand ecran, le menu francais est long : on resserre */
+@media (min-width: 901px) and (max-width: 1180px) {
+  .nav { column-gap: 14px; }
+  .nav-links { gap: 14px; font-size: 10px; letter-spacing: .02em; }
+  .nav-links a { white-space: nowrap; }
+}
