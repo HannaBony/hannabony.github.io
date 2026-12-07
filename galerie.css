@@ -757,9 +757,14 @@ main { padding: 0 var(--gutter); }
 .soon-h { margin: 0 0 18px; font-size: clamp(10px, .75vw, 12px); letter-spacing: .14em; color: var(--ocre); }
 .soon-note { margin: 16px 0 54px; font-size: clamp(14px, 1vw, 16px); color: var(--muted); max-width: 60ch; }
 
-/* Les deux vidéos, au format vertical des Shorts, comme deux écrans posés côte à côte. */
-.soon-videos { display: flex; flex-wrap: wrap; gap: clamp(16px, 2vw, 32px); margin-bottom: 14px; }
-.soon-video { flex: 0 1 clamp(240px, 22vw, 300px); margin: 0; }
+/* Les vidéos, au format vertical des Shorts, comme des écrans posés côte à côte :
+   quatre par rangée sur grand écran, deux sur tablette et téléphone. */
+.soon-videos {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 270px));
+  gap: clamp(16px, 2vw, 32px); margin-bottom: 14px;
+}
+@media (max-width: 900px) { .soon-videos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.soon-video { margin: 0; min-width: 0; }
 .soon-video iframe {
   display: block; width: 100%; aspect-ratio: 9 / 16; border: 0; background: #111;
 }
