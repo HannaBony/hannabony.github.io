@@ -941,11 +941,11 @@
   paintThumbs();
   if (document.fonts) document.fonts.ready.then(paintThumbs);
 
-  /* ================= Papiers : trois filtres qui se croisent ================= */
+  /* ================= Papiers : quatre filtres qui se croisent ================= */
   const papList = document.getElementById("pap-list");
   if (papList) {
     const papItems = [...papList.children];
-    const papSel = { theme: "all", sub: "all", method: "all" };
+    const papSel = { theme: "all", sub: "all", method: "all", region: "all" };
     const papN = document.getElementById("pap-n");
     const papEmpty = document.getElementById("pap-empty");
     const papSubRow = document.getElementById("pap-sub-row");
@@ -980,7 +980,8 @@
       papItems.forEach(li => {
         const ok = (papSel.theme === "all" || li.dataset.theme === papSel.theme)
                 && (papSel.sub === "all" || li.dataset.sub === papSel.sub)
-                && (papSel.method === "all" || li.dataset.method === papSel.method);
+                && (papSel.method === "all" || li.dataset.method === papSel.method)
+                && (papSel.region === "all" || li.dataset.region === papSel.region);
         li.hidden = !ok;
         if (ok) n++;
       });
