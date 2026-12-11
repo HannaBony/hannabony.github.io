@@ -442,6 +442,11 @@ main { padding: 0 var(--gutter); }
 .res-filter { color: var(--muted); padding: 4px 0; position: relative; transition: color .3s; }
 .res-filter:hover, .res-filter.active { color: var(--ink); }
 .res-filter.active::before { content: "●"; color: var(--accent); position: absolute; left: -13px; font-size: 8px; top: 7px; }
+/* filtre « Où » : meme langage que le public vise, avec une etiquette en couleur d'accent comme sur la page des papiers */
+.res-filters.res-where, .conf-chips.conf-where { margin-top: 10px; align-items: baseline; }
+.reg-label { font: 500 10.5px/1.6 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin-right: 4px; }
+.reg-btn sup { font-size: 8px; }
+.reg-btn[hidden] { display: none; }
 
 /* rubriques vides selon le filtre */
 .res-empty { display: none; color: var(--muted); margin: 0; padding-top: 16px; border-top: 1px solid var(--line); }

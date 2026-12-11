@@ -1095,10 +1095,13 @@
       .join(" · ");
   });
 
-  let curAud = "all";
+  // deux filtres qui se croisent : le public vise et le continent (« world » = partout ou en ligne)
+  let curAud = "all", curReg = "all";
+  const regOk = el => curReg === "all" || el.dataset.region === curReg;
   function setAudience(aud) {
     curAud = aud;
-    document.querySelectorAll(".res-filter").forEach(b => b.classList.toggle("active", b.dataset.audience === aud));
+    document.querySelectorAll(".res-filter[data-audience]").forEach(b => b.classList.toggle("active", b.dataset.audience === aud));
+    document.querySelectorAll(".reg-btn").forEach(b => b.classList.toggle("active", b.dataset.region === curReg));
     resBlocks.forEach(block => {
       let shown = 0;
       const bar = block.querySelector(".kind-chips");
@@ -1106,13 +1109,15 @@
       block.querySelectorAll(".res-list li").forEach(li => {
         const okA = aud === "all" || li.dataset.level.split(" ").includes(aud);
         const okK = kind === "all" || (li.dataset.kind || "").split(" ").includes(kind);
-        const ok = okA && okK;
+        const ok = okA && okK && regOk(li);
         li.hidden = !ok;
         if (ok) shown++;
       });
       const tbl = block.querySelector(".res-table-wrap");
+      const regRows = block.querySelectorAll(".res-table tbody tr").length
+        ? [...block.querySelectorAll(".res-table tbody tr")].filter(regOk).length : null;
       if (tbl) {
-        const okT = aud === "all" || tbl.dataset.level.split(" ").includes(aud);
+        const okT = (aud === "all" || tbl.dataset.level.split(" ").includes(aud)) && regRows !== 0;
         tbl.hidden = !okT;
         if (okT) shown++;
       }
@@ -1120,15 +1125,39 @@
       const nEl = block.querySelector(".res-n");
       if (nEl) {
         // la rubrique des conferences compte ses lignes de tableau, pas « 1 tableau »
-        const rows = block.querySelectorAll(".res-table tbody tr").length;
-        nEl.textContent = rows ? (tbl && !tbl.hidden ? rows : 0) : shown;
+        nEl.textContent = regRows !== null ? (tbl && !tbl.hidden ? regRows : 0) : shown;
       }
       const jump = document.querySelector(`[data-jump="${block.id}"]`);
       if (jump) jump.hidden = shown === 0;
+      // le chiffre de la vignette suit les filtres (il etait ecrit a la main et finissait par mentir)
+      const tc = jump && jump.querySelector(".tile-c");
+      if (tc && nEl) tc.textContent = nEl.textContent;
     });
   }
-  document.querySelectorAll(".res-filter").forEach(b =>
+  document.querySelectorAll(".res-filter[data-audience]").forEach(b =>
     b.addEventListener("click", () => setAudience(b.dataset.audience)));
+  // le filtre « Où » existe en haut de la page et dans la rubrique conferences : les deux restent synchronises
+  const regBtns = document.querySelectorAll(".reg-btn");
+  // seulement la boite a outils : la page des papiers a ses propres data-region
+  // (section, pas body : body porte aussi data-view)
+  const regItems = [...document.querySelectorAll('section[data-view="resources"] .res-list li[data-region]')];
+  const confRows = [...document.querySelectorAll('section[data-view="resources"] .res-table tbody tr[data-region]')];
+  regBtns.forEach(b => {
+    // en haut : ressources + conferences ; dans la rubrique conferences : les conferences seules
+    const pool = b.classList.contains("conf-chip") ? confRows : regItems.concat(confRows);
+    const n = b.dataset.region === "all" ? pool.length
+      : pool.filter(el => el.dataset.region === b.dataset.region).length;
+    const sup = b.querySelector("sup");
+    if (sup) sup.textContent = n;
+    // dans la rubrique conferences, on masque les continents sans aucune conference
+    if (b.classList.contains("conf-chip") && b.dataset.region !== "all")
+      b.hidden = !document.querySelector(`.res-table tbody tr[data-region="${b.dataset.region}"]`);
+    b.addEventListener("click", () => {
+      curReg = b.dataset.region;
+      setAudience(curAud);
+      if (typeof renderConf === "function") renderConf();
+    });
+  });
   document.querySelectorAll(".kind-chips").forEach(bar => {
     bar.dataset.current = "all";
     bar.addEventListener("click", e => {
@@ -1140,6 +1169,7 @@
     });
   });
   if (resBlocks.length) setAudience("all");
+  let renderConf = null;
 
 
 
@@ -1151,7 +1181,7 @@
     const tbody = confTable.tBodies[0];
     const allRows = [...tbody.rows];
     let field = "all", sortKey = null, sortDir = 1;
-    function renderConf() {
+    renderConf = function () {
       const rows = allRows.slice();
       if (sortKey) rows.sort((a, b) => {
         const va = sortKey === "month" ? +a.dataset.month : a.dataset.name.toLowerCase();
@@ -1159,13 +1189,13 @@
         return (va > vb ? 1 : va < vb ? -1 : 0) * sortDir;
       });
       rows.forEach(r => {
-        r.hidden = field === "open" ? !r.dataset.open : (field !== "all" && r.dataset.field !== field);
+        r.hidden = !regOk(r) || (field === "open" ? !r.dataset.open : (field !== "all" && r.dataset.field !== field));
         tbody.appendChild(r);
       });
-    }
-    document.querySelectorAll(".conf-chip").forEach(c => c.addEventListener("click", () => {
+    };
+    document.querySelectorAll(".conf-chip[data-field]").forEach(c => c.addEventListener("click", () => {
       field = c.dataset.field;
-      document.querySelectorAll(".conf-chip").forEach(x => x.classList.toggle("active", x === c));
+      document.querySelectorAll(".conf-chip[data-field]").forEach(x => x.classList.toggle("active", x === c));
       renderConf();
     }));
     document.querySelectorAll(".th-sort").forEach(th => th.addEventListener("click", () => {
